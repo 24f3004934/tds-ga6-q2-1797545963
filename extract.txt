@@ -1,0 +1,25 @@
+import requests
+from bs4 import BeautifulSoup
+import json
+
+# 1. Fetch the chart page (replace URL/cookies as appropriate)
+url = 'https://tds-iitm.vusercontent.net/chart.html'
+resp = requests.get(url)
+
+# 2. Extract assignment ID and date codes/values from the chart
+soup = BeautifulSoup(resp.text, 'html.parser')
+assignment_id = soup.find('input', {'name': 'assignment'})['value']
+
+# Example extraction for values
+values = {}
+for row in soup.select('.chart-row'):
+    date_code = row.select_one('.date').text.strip()
+    val = int(row.select_one('.value').text.strip())
+    values[date_code] = val
+
+# 3. Construct submission payload
+payload = {
+    "assignment": assignment_id,
+    "values": values
+}
+print(json.dumps(payload))
